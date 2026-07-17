@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة برج السنارى</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght=300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        slate: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            /* خلفية سماوى مريحة للعين ومدرجة بنعومة */
+            background: linear-gradient(135deg, #0f172a 0%, #172554 50%, #080b11 100%);
+            background-attachment: fixed;
+        }
+        .error-input {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 1px #ef4444 !important;
+        }
+        /* تأثير النبض المخصص للتنبيه البصري الوامض */
+        @keyframes custom-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.98); }
+        }
+        .animate-urgent {
+            animation: custom-pulse 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- شريط التنقل العلوي -->
+    <header class="bg-slate-900/90 backdrop-blur-md text-white shadow-lg sticky top-0 z-40 border-b border-blue-900/40">
+        <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <i class="fa-solid fa-building-user text-primary-500 text-2xl"></i>
+                <span class="text-xl font-extrabold tracking-wide text-primary-500">برج السنارى</span>
+            </div>
+            <nav class="flex space-x-2 space-x-reverse mt-2 sm:mt-0">
+                <button onclick="switchView('register')" id="nav-register" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary-600 text-white transition">بوابة التسجيل</button>
+                <button onclick="switchView('public')" id="nav-public" class="px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-800 transition text-slate-300">الصفحة العامة</button>
+                <button onclick="openMyAccountModal()" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition">
+                    <i class="fa-solid fa-user-lock ml-1"></i> حسابي
+                </button>
+                <button onclick="promptAdminAccess()" id="nav-admin" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-slate-850 text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-screwdriver-wrench ml-1"></i> الإدارة
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- بانر ترحيبي جمالي يعلو الموقع يجسد برج السنارى-->
+    <section class="container mx-auto px-4 pt-6">
+        <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-blue-700/30 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 p-8 text-center md:text-right flex flex-col md:flex-row justify-between items-center min-h-[160px]">
+            <!-- تراكب رسومي خفيف يمثل مياه النيل وأضواء المدينة من الأعلى -->
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-400 via-blue-600 to-transparent pointer-events-none"></div>
+           
+            <div class="relative z-10 space-y-2">
+                <div class="flex items-center justify-center md:justify-start space-x-3 space-x-reverse mb-1">
+                    <i class="fa-solid fa-hotel text-cyan-400 text-3xl"></i>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-cyan-300">برج السنارى السكني</h1>
+                </div>
+                <p class="text-xs md:text-sm text-blue-200 font-semibold flex items-center justify-center md:justify-start">
+                    <i class="fa-solid fa-water text-cyan-400 ml-1.5"></i>
+                </p>
+            </div>
+            <div class="relative z-10 mt-4 md:mt-0 bg-blue-900/40 border border-blue-500/30 rounded-xl px-4 py-2.5 backdrop-blur-xs flex items-center space-x-3 space-x-reverse text-right">
+                <i class="fa-solid fa-map-location-dot text-amber-400 text-xl"></i>
+                <div>
+       
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- المحتوى الرئيسي للموقع -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+
+        <!-- ================= 1. صفحة التسجيل ================= -->
+        <section id="view-register" class="max-w-2xl mx-auto bg-slate-900/80 backdrop-blur-md rounded-2xl shadow-xl border border-blue-900/50 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-800 to-blue-700 p-6 text-white text-center">
+                <h2 class="text-xl font-bold mb-2">مرحباً بكم في برج السنارى السكني</h2>
+                <p class="text-blue-100 text-sm">يرجى تقديم طلب التسجيل، ولن تظهر البيانات العامة والخاصة إلا بعد تفعيل الأدمن لحسابك.</p>
+            </div>
+           
+            <form id="registration-form" class="p-8 space-y-6 text-slate-200" novalidate onsubmit="handleRegistration(event)">
+                <!-- اسم المستخدم -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1">اسم المستخدم بالكامل <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="reg-username" class="w-full pr-10 pl-3 py-2.5 bg-slate-800 border border-blue-900/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition" placeholder="أدخل اسمك الثلاثي">
+                    </div>
+                </div>
+
+                <!-- رقم الهاتف -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1">رقم الهاتف <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <input type="tel" id="reg-phone" class="w-full pr-10 pl-3 py-2.5 bg-slate-800 border border-blue-900/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition" placeholder="مثال: 01xxxxxxxxx">
+                    </div>
+                </div>
+
+                <!-- الدور والشقة -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-300 mb-1">الدور (من 1 إلى 15) <span class="text-red-500">*</span></label>
+                        <select id="reg-floor" class="w-full px-3 py-2.5 bg-slate-800 border border-blue-900/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition">
+                            <option value="">اختر الدور...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-300 mb-1">رقم الشقة (من 1 إلى 59) <span class="text-red-500">*</span></label>
+                        <select id="reg-apartment" class="w-full px-3 py-2.5 bg-slate-800 border border-blue-900/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition">
+                            <option value="">اختر رقم الشقة...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- صفة الساكن -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-2">صفة الساكن <span class="text-red-500">*</span></label>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <label class="flex-1 flex items-center justify-center py-3 px-4 bg-slate-850 border border-blue-900/40 rounded-xl cursor-pointer hover:bg-slate-800 transition">
+                            <input type="radio" name="resident_status" value="owner" checked onclick="toggleTenantFields(false)" class="ml-2 text-primary-600 focus:ring-primary-500">
+                            <span class="font-semibold text-slate-200">مالك</span>
+                        </label>
+                        <label class="flex-1 flex items-center justify-center py-3 px-4 bg-slate-850 border border-blue-900/40 rounded-xl cursor-pointer hover:bg-slate-800 transition">
+                            <input type="radio" name="resident_status" value="tenant" onclick="toggleTenantFields(true)" class="ml-2 text-primary-600 focus:ring-primary-500">
+                            <span class="font-semibold text-slate-200">مستأجر</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- حقول إضافية للمستأجر -->
+                <div id="tenant-extra-fields" class="hidden space-y-4 p-4 bg-amber-950/40 rounded-xl border border-amber-900/50 transition-all">
+                    <h3 class="text-amber-300 font-bold text-sm mb-2"><i class="fa-solid fa-circle-info ml-1"></i> يرجى تدوين بيانات مالك الشقة الأصلي:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 mb-1">اسم مالك الشقة <span class="text-red-500">*</span></label>
+                            <input type="text" id="reg-owner-name" class="w-full px-3 py-2 bg-slate-800 border border-amber-900/40 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 mb-1">رقم تليفون المالك <span class="text-red-500">*</span></label>
+                            <input type="tel" id="reg-owner-phone" class="w-full px-3 py-2 bg-slate-800 border border-amber-900/40 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كلمة المرور -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1">كلمة المرور <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="reg-password" class="w-full pr-10 pl-10 py-2.5 bg-slate-800 border border-blue-900/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition" placeholder="انشئ كلمة سر قوية">
+                        <button type="button" onclick="togglePasswordVisibility('reg-password', 'pass-eye-icon')" class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 hover:text-slate-200">
+                            <i id="pass-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- زر التسجيل -->
+                <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>إرسال طلب التسجيل</span>
+                </button>
+            </form>
+        </section>
+
+
+        <!-- ================= 2. الصفحة العامة ================= -->
+        <section id="view-public" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+               
+                <!-- العمود الأيمن -->
+                <div class="space-y-6">
+                    <!-- كارت الطقس والوقت المدمج بنعومة -->
+                    <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden border border-blue-900/50">
+                        <div class="absolute -right-10 -bottom-10 text-slate-700 opacity-20 text-9xl">
+                            <i class="fa-solid fa-cloud-sun-rain"></i>
+                        </div>
+                        <div class="relative z-10 flex justify-between items-start">
+                            <div>
+                                <h3 class="text-blue-300 font-bold text-sm">التوقيت المحلي في القاهرة</h3>
+                                <div id="live-clock" class="text-3xl font-black mt-1 text-primary-400">00:00:00 م</div>
+                                <span class="text-xs text-blue-200 block mt-1" id="live-date">يوليو 2026</span>
+                            </div>
+                            <div class="text-left bg-blue-900/40 p-3 rounded-xl border border-blue-700/40">
+                                <span class="text-xs text-blue-300 block">القاهرة اليوم</span>
+                                <span class="text-2xl font-black text-amber-400">32°C</span>
+                                <span class="text-xs text-blue-200 block">صافي ومشمس</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 📿 إضافة السبحة الإلكترونية التفاعلية بالأذكار والعداد 📿 -->
+                    <div class="bg-gradient-to-br from-blue-950 to-slate-900 rounded-2xl p-6 shadow-md border border-cyan-900/60 relative overflow-hidden">
+                        <div class="absolute -left-12 -bottom-12 text-cyan-500/10 text-8xl">
+                            <i class="fa-solid fa-circle-nodes"></i>
+                        </div>
+                       
+                        <div class="relative z-10 text-center space-y-4">
+                            <h3 class="text-cyan-400 font-bold text-base flex items-center justify-center">
+                                <i class="fa-solid fa-dharmachakra ml-2 text-cyan-400 animate-spin-slow"></i> السبحة الإلكترونية والذكر اليومي
+                            </h3>
+                           
+                            <!-- قائمة اختيار الذكر -->
+                            <div>
+                                <select id="tasbih-selector" class="w-full bg-slate-900/90 text-slate-200 text-xs font-semibold p-2 border border-blue-900/60 rounded-lg focus:outline-none focus:border-cyan-500" onchange="resetTasbihCount()">
+                                    <option value="سبحان الله وبحمده">سبحان الله وبحمده</option>
+                                    <option value="الحمد لله رب العالمين">الحمد لله رب العالمين</option>
+                                    <option value="لا إله إلا الله وحده لا شريك له">لا إله إلا الله وحده لا شريك له</option>
+                                    <option value="الله أكبر كبيراً">الله أكبر كبيراً</option>
+                                    <option value="أستغفر الله العظيم وأتوب إليه">أستغفر الله العظيم وأتوب إليه</option>
+                                    <option value="اللهم صلّ وسلم على نبينا محمد">اللهم صلّ وسلم على نبينا محمد</option>
+                                    <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+                                </select>
+                            </div>
+
+                            <!-- عداد التسبيح التفاعلي الكبير -->
+                            <div class="bg-slate-950/80 border border-cyan-500/30 rounded-2xl py-6 px-4 shadow-inner relative">
+                                <span class="text-[10px] text-cyan-400 block mb-1 tracking-wider uppercase">عدد التسبيحات</span>
+                                <div id="tasbih-counter" class="text-4xl font-extrabold text-white tracking-widest">0</div>
+                            </div>
+
+                            <!-- أزرار الضغط والتصفير -->
+                            <div class="flex space-x-2 space-x-reverse">
+                                <button onclick="incrementTasbih()" class="flex-1 bg-gradient-to-l from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex items-center justify-center space-x-2 space-x-reverse">
+                                    <i class="fa-solid fa-fingerprint text-lg"></i>
+                                    <span>اضغط للتسبيح</span>
+                                </button>
+                                <button onclick="resetTasbihCount()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold p-3 rounded-xl border border-slate-700 transition" title="إعادة تهيئة العداد">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- قائمة المتأخرين عن السداد للشهر الحالي -->
+                    <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 shadow-md border border-red-900/30">
+                        <h3 class="text-red-500 font-bold text-base mb-4 flex items-center">
+                            <i class="fa-solid fa-triangle-exclamation ml-2"></i> متأخرات سداد الشهر الحالي (<span id="current-month-name">--</span>)
+                        </h3>
+                        <div id="late-residents-list" class="space-y-2 max-h-48 overflow-y-auto">
+                            <!-- يتم تعبئتها برمجياً -->
+                        </div>
+                    </div>
+
+                    <!-- روابط الأخبار اليومية -->
+                    <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 shadow-md border border-blue-900/40">
+                        <h3 class="text-blue-300 font-bold text-base mb-4 flex items-center">
+                            <i class="fa-solid fa-newspaper ml-2 text-primary-500"></i> الأخبار اليومية العاجلة
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="https://www.almasryalyoum.com" target="_blank" class="flex items-center p-2 rounded-lg hover:bg-slate-800 transition border border-slate-800">
+                                <i class="fa-solid fa-globe text-blue-400 ml-2"></i>
+                                <span class="text-xs font-semibold text-slate-300 hover:text-primary-400">بوابة الأخبار المحلية اليومية</span>
+                            </a>
+                            <a href="https://arabic.rt.com" target="_blank" class="flex items-center p-2 rounded-lg hover:bg-slate-800 transition border border-slate-800">
+                                <i class="fa-solid fa-earth-americas text-emerald-400 ml-2"></i>
+                                <span class="text-xs font-semibold text-slate-300 hover:text-primary-400">الأخبار العالمية وتغطيات الأسبوع</span>
+                            </a>
+                            <a href="https://www.filgoal.com" target="_blank" class="flex items-center p-2 rounded-lg hover:bg-slate-800 transition border border-slate-800">
+                                <i class="fa-solid fa-futbol text-amber-400 ml-2"></i>
+                                <span class="text-xs font-semibold text-slate-300 hover:text-primary-400">أخبار الرياضة المحلية والدولية وعاجل الكورة</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- العمود الأوسط واليسار -->
+                <div class="lg:col-span-2 space-y-6">
+                   
+                    <!-- رصيد الصندوق -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="bg-emerald-950/40 border border-emerald-900/50 rounded-2xl p-6 text-center shadow-sm">
+                            <div class="text-emerald-300 text-lg font-bold">الرصيد الحالي بالصندوق</div>
+                            <div id="pub-fund-balance" class="text-4xl font-extrabold text-emerald-400 mt-2">0.00 ج.م</div>
+                            <p class="text-xs text-emerald-300/80 mt-1">يُحدث تلقائياً مع حركة الصرف والتحصيل والشهور المدفوعة</p>
+                        </div>
+                    </div>
+
+                    <!-- التنبيهات واللوحات الإرشادية للادمن -->
+                    <div class="bg-amber-950/45 border border-amber-900/50 rounded-2xl p-6 shadow-sm">
+                        <h3 class="text-amber-300 font-bold text-base mb-3 flex items-center">
+                            <i class="fa-solid fa-bullhorn ml-2 text-amber-400"></i> لوحة الإعلانات والتنبيهات العامة
+                        </h3>
+                        <div id="public-announcements" class="space-y-3">
+                            <!-- يتم تعبئتها من قبل الآدمن وتدعم المسح -->
+                        </div>
+                    </div>
+
+                    <!-- سجل الصيانة والمشتريات المشترك مع زر عرض المستند المرفوع -->
+                    <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 shadow-md border border-blue-900/40">
+                        <h3 class="text-blue-300 font-bold text-base mb-4 flex items-center">
+                            <i class="fa-solid fa-list-check ml-2 text-primary-500"></i> سجل الصيانة والتشغيل والمشتريات
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-right">
+                                <thead class="bg-slate-800 text-slate-200 font-bold border-b border-blue-900/30">
+                                    <tr>
+                                        <th class="p-3">التاريخ</th>
+                                        <th class="p-3">البند / البيان</th>
+                                        <th class="p-3">التصنيف</th>
+                                        <th class="p-3">المستند</th>
+                                        <th class="p-3 text-left">المبلغ المنصرف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pub-expenses-table-body" class="divide-y divide-blue-900/20">
+                                    <!-- يتم التغذية تلقائياً من الإدارة -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= 3. صفحة الساكن الخاصة (تعديل: إضافة تنبيه بصري أحمر وامض) ================= -->
+        <section id="view-private" class="hidden max-w-4xl mx-auto space-y-6">
+           
+            <!-- تنبيه وامض باللون الأحمر للشهور غير المسددة -->
+            <div id="private-unpaid-warning-box" class="hidden bg-red-950/90 border-2 border-red-500 rounded-2xl p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4 sm:space-x-reverse animate-urgent">
+                <div class="flex items-center space-x-3 space-x-reverse text-center sm:text-right">
+                    <div class="bg-red-500 text-white rounded-full p-3 flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-circle-exclamation text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-red-200 font-extrabold text-base">تنبيه هام ومستعجل! يوجد شهور غير مسددة</h4>
+                        <p class="text-xs text-red-300/90 mt-0.5">يرجى مراجعة إدارة البرج لسداد المستحقات المتأخرة وتحديث حسابك.</p>
+                    </div>
+                </div>
+                <!-- قائمة الشهور المتأخرة باللون الأصفر الفاقع لتبرز بوضوح -->
+                <div class="bg-red-900/40 border border-red-500/35 rounded-xl px-4 py-2 font-black text-amber-300 text-xs tracking-wider" id="private-unpaid-months-list">
+                    الشهور المتأخرة: --
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-teal-800 to-teal-950 text-white rounded-2xl p-8 shadow-lg flex flex-col md:flex-row justify-between items-center border border-teal-900">
+                <div class="mb-4 md:mb-0 text-center md:text-right">
+                    <h2 class="text-2xl font-extrabold mb-1">مرحباً بك، <span id="private-user-welcome-name" class="text-amber-400">اسم المستخدم</span></h2>
+                    <p class="text-teal-200 text-xs">أهلاً بك في حسابك الخاص ببرج السنارى السكني</p>
+                </div>
+                <button onclick="logoutPrivateUser()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition shadow">
+                    تسجيل الخروج <i class="fa-solid fa-sign-out-alt mr-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- كارت تفاصيل السكن -->
+                <div class="bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-4">
+                    <h3 class="text-slate-200 font-bold text-base border-b border-blue-900/30 pb-2 flex items-center">
+                        <i class="fa-solid fa-id-card ml-2 text-teal-400"></i> بيانات شقتك الحالية
+                    </h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">الدور السكني:</span>
+                            <span id="private-user-floor" class="font-bold text-slate-200">الدور 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">رقم الشقة:</span>
+                            <span id="private-user-apt" class="font-bold text-slate-200">شقة 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">الصفة السكنية:</span>
+                            <span id="private-user-status" class="font-bold text-teal-400 bg-teal-950/60 px-2.5 py-0.5 rounded text-[10px]">مالك</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">رقم الهاتف:</span>
+                            <span id="private-user-phone" class="font-bold text-slate-200">01xxxxxxxxx</span>
+                        </div>
+                        <div id="private-tenant-owner-block" class="hidden pt-2 border-t border-dashed border-slate-700">
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-400">مالك الشقة:</span>
+                                <span id="private-owner-name" class="font-bold text-slate-300"></span>
+                            </div>
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-slate-400">رقم تليفون المالك:</span>
+                                <span id="private-owner-phone" class="font-bold text-slate-300"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- صندوق الوارد -->
+                <div class="md:col-span-2 bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md flex flex-col">
+                    <h3 class="text-slate-200 font-bold text-base border-b border-blue-900/30 pb-2 mb-4 flex items-center">
+                        <i class="fa-solid fa-envelope-open-text ml-2 text-teal-400"></i> التنبيهات والرسائل الخاصة بك من الإدارة
+                    </h3>
+                    <div id="private-user-inbox" class="space-y-3 flex-grow max-h-60 overflow-y-auto">
+                        <!-- تظهر الرسائل الموجهة لهذا الساكن فقط -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= 4. لوحة تحكم المدير (Admin Dashboard) ================= -->
+        <section id="view-admin" class="hidden space-y-8">
+            <div class="bg-slate-900 text-white border border-blue-900/50 rounded-2xl p-6 shadow-lg flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center">
+                        <i class="fa-solid fa-user-gear ml-2 text-primary-500"></i> لوحة الإدارة والتحكم الشاملة
+                    </h2>
+                    <p class="text-slate-400 text-xs mt-1">تعديل الحسابات، متابعة المدفوعات، وإدارة حركة صندوق برج السنارى</p>
+                </div>
+                <button onclick="exitAdminView()" class="bg-slate-800 hover:bg-slate-750 text-white text-xs font-bold py-2 px-4 rounded-xl transition">
+                    خروج من لوحة المدير <i class="fa-solid fa-sign-out-alt mr-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+               
+                <!-- عمود طلبات التسجيل وجدول السكان والشهور -->
+                <div class="xl:col-span-2 space-y-6">
+                   
+                    <!-- طلبات الانضمام الجديدة المعلقة بانتظار الموافقة -->
+                    <div class="bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md">
+                        <h3 class="text-slate-200 font-extrabold text-base mb-4 flex items-center">
+                            <i class="fa-solid fa-user-clock ml-2 text-amber-400"></i> طلبات التسجيل المعلقة بانتظار الموافقة
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-right">
+                                <thead class="bg-slate-800 text-slate-200 font-bold border-b border-blue-900/30">
+                                    <tr>
+                                        <th class="p-3">الاسم ورقم الهاتف</th>
+                                        <th class="p-3">الوحدة السكنية</th>
+                                        <th class="p-3">الصفة</th>
+                                        <th class="p-3 text-center">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-pending-table" class="divide-y divide-blue-900/20">
+                                    <!-- يتم تعبئتها ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- جدول السكان المعتمدين والمقبولين بالبرج (مع الشهور وإلغاء رفع المستندات من أمامهم) -->
+                    <div class="bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md">
+                        <h3 class="text-slate-200 font-extrabold text-base mb-4 flex items-center">
+                            <i class="fa-solid fa-users ml-2 text-primary-500"></i> جدول وسجل السكان المعتمدين والمقبولين
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-right min-w-[800px]">
+                                <thead class="bg-slate-800 text-slate-200 font-bold border-b border-blue-900/30">
+                                    <tr>
+                                        <th class="p-3">الاسم ورقم الهاتف</th>
+                                        <th class="p-3">الوحدة</th>
+                                        <th class="p-3">الصفة</th>
+                                        <th class="p-3">كلمة السر</th>
+                                        <th class="p-3">الشهور وقيم السداد (1-12)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-residents-table" class="divide-y divide-blue-900/20">
+                                    <!-- يتم تعبئتها ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- عمود المعاملات المالية وتحميل الفواتير والتنبيهات -->
+                <div class="space-y-6">
+                   
+                    <!-- التحكم المالي وصندوق المشتريات والصيانة (مع زر رفع المستند) -->
+                    <div class="bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-4">
+                        <h3 class="text-slate-200 font-bold text-base border-b border-blue-900/30 pb-2 flex items-center">
+                            <i class="fa-solid fa-wallet ml-2 text-primary-500"></i> المعاملات وصندوق البرج
+                        </h3>
+                       
+                        <div class="space-y-3">
+                            <!-- تغذية الصندوق يدوياً -->
+                            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+                                <h4 class="text-[10px] font-bold text-slate-300">تغذية الصندوق / تسجيل مبالغ محصلة يدوياً</h4>
+                                <div class="grid grid-cols-2 gap-2 text-white">
+                                    <input type="number" id="admin-income-amount" placeholder="المبلغ" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                    <input type="text" id="admin-income-desc" placeholder="البيان" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                </div>
+                                <button onclick="handleAddIncome()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg transition">إضافة تحصيل <i class="fa-solid fa-plus-circle mr-1"></i></button>
+                            </div>
+
+                            <!-- تسجيل مصروفات الصيانة والمشتريات (مع إضافة حقل رفع صورة/مستند) -->
+                            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+                                <h4 class="text-[10px] font-bold text-slate-300">تسجيل منصرفات صيانة ومشتريات (مع الفاتورة)</h4>
+                                <div class="grid grid-cols-2 gap-2 text-white">
+                                    <input type="number" id="admin-expense-amount" placeholder="المبلغ" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                    <input type="text" id="admin-expense-desc" placeholder="بيان المنصرف" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-white">
+                                    <select id="admin-expense-type" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                        <option value="صيانة">صيانة</option>
+                                        <option value="مشتريات">مشتريات</option>
+                                    </select>
+                                    <input type="date" id="admin-expense-date" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none">
+                                </div>
+                               
+                                <!-- زر رفع المستند/الفاتورة الخاص بالمصروفات -->
+                                <div class="bg-slate-900 p-2 rounded-lg border border-blue-900/45 flex items-center justify-between">
+                                    <span class="text-[9px] font-bold text-slate-400" id="expense-file-name">لم يتم اختيار مستند</span>
+                                    <label class="cursor-pointer text-[9px] bg-blue-900/60 hover:bg-blue-800 px-2 py-1 rounded text-cyan-300 font-bold border border-blue-500/30">
+                                        <i class="fa-solid fa-file-arrow-up"></i> رفع الفاتورة/الإيصال
+                                        <input type="file" id="admin-expense-doc" accept="image/*,application/pdf" onchange="handleExpenseFileSelected(event)" class="hidden">
+                                    </label>
+                                </div>
+
+                                <button onclick="handleAddExpense()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg transition">إضافة مصروفات ومستند <i class="fa-solid fa-minus-circle mr-1"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إرسال التنبيهات والرسائل المباشرة -->
+                    <div class="bg-slate-900/80 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-4">
+                        <h3 class="text-slate-200 font-bold text-base border-b border-blue-900/30 pb-2 flex items-center">
+                            <i class="fa-solid fa-paper-plane ml-2 text-primary-500"></i> إرسال التنبيهات والرسائل
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+                                <h4 class="text-[10px] font-bold text-slate-300">تنبيه عام (يظهر للجميع بالصفحة العامة)</h4>
+                                <textarea id="admin-announcement-text" placeholder="اكتب التنبيه هنا..." rows="2" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none text-white"></textarea>
+                                <button onclick="handleSendAnnouncement()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg transition">إرسال للعامة <i class="fa-solid fa-bullhorn mr-1"></i></button>
+                            </div>
+
+                            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+                                <h4 class="text-[10px] font-bold text-slate-300">رسالة خاصة (إلى ساكن محدد)</h4>
+                                <select id="admin-message-target" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none mb-1 text-white">
+                                    <option value="">اختر الساكن الموجه له الرسالة...</option>
+                                </select>
+                                <textarea id="admin-message-text" placeholder="اكتب الرسالة الخاصة..." rows="2" class="w-full text-xs p-2 bg-slate-900 border border-blue-900/45 rounded-lg focus:outline-none text-white"></textarea>
+                                <button onclick="handleSendPrivateMessage()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg transition">إرسال خاص <i class="fa-solid fa-paper-plane mr-1"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= 5. المودالات ونوافذ تسجيل الدخول والحساب المالي ================= -->
+    <!-- مودال تسجيل الدخول للساكن -->
+    <div id="modal-my-account" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-blue-900/50">
+            <div class="bg-slate-950 text-white p-5 flex justify-between items-center border-b border-blue-900/30">
+                <h3 class="font-bold text-base flex items-center"><i class="fa-solid fa-user-shield ml-2 text-primary-500"></i> تسجيل دخول الساكن</h3>
+                <button onclick="closeMyAccountModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">رقم الهاتف الساكن</label>
+                    <input type="tel" id="login-phone" class="w-full px-3 py-2 bg-slate-800 border border-blue-900/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition" placeholder="أدخل رقم هاتفك">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور</label>
+                    <input type="password" id="login-password" class="w-full px-3 py-2 bg-slate-800 border border-blue-900/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-white transition" placeholder="أدخل كلمة المرور">
+                </div>
+                <button onclick="handlePrivateLogin()" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl shadow transition text-xs">دخول الحساب الخاص</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض الصور / مستندات الفواتير المرفوعة بسجل الصيانة والمشتريات -->
+    <div id="modal-view-doc" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-blue-900/50">
+            <div class="bg-slate-950 text-white p-4 flex justify-between items-center border-b border-blue-900/30">
+                <h3 class="font-bold text-xs"><i class="fa-solid fa-file-invoice-dollar ml-2 text-primary-500"></i> عرض الفاتورة / مستند الصرف</h3>
+                <button onclick="closeDocModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6 flex justify-center items-center bg-slate-950 min-h-[300px]">
+                <img id="modal-doc-img" class="max-h-[500px] object-contain rounded-lg shadow-md hidden" src="" alt="مستند الصيانة/المشتريات">
+                <div id="modal-doc-fallback" class="text-slate-400 font-bold text-xs">لا يوجد مستند أو فاتورة مرفقة لهذا البند.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-slate-950 text-slate-500 py-6 text-center border-t border-blue-950 mt-12">
+        <p class="text-xs">جميع الحقوق محفوظة © بوابة برج السنارى السكني 2026</p>
+    </footer>
+
+    <!-- ================= 6. السكريبت البرمجي المعدل بالكامل ================= -->
+    <script>
+        // قواعد البيانات المحاكية بالتخزين المحلي
+        let residents = JSON.parse(localStorage.getItem('brj_residents')) || [];
+        let transactions = JSON.parse(localStorage.getItem('brj_transactions')) || [];
+        let announcements = JSON.parse(localStorage.getItem('brj_announcements')) || [];
+        let privateMessages = JSON.parse(localStorage.getItem('brj_messages')) || [];
+
+        // متغير مؤقت لتخزين مستند الفاتورة المرفوع أثناء إضافته من قبل الأدمن
+        let currentUploadedExpenseDoc = "";
+
+        // متغيرات الجلسة الحالية
+        let loggedInUser = JSON.parse(sessionStorage.getItem('brj_logged_user')) || null;
+        let isAdminLoggedIn = sessionStorage.getItem('brj_admin_logged') === 'true';
+
+        // متغير عداد السبحة الملحق بالتخزين المحلي
+        let tasbihCount = parseInt(localStorage.getItem('brj_tasbih_count')) || 0;
+
+        // تهيئة الأدوار والشقق
+        window.addEventListener('DOMContentLoaded', () => {
+            const floorSelect = document.getElementById('reg-floor');
+            const aptSelect = document.getElementById('reg-apartment');
+           
+            for (let i = 1; i <= 15; i++) {
+                floorSelect.innerHTML += `<option value="${i}">الدور ${i}</option>`;
+            }
+            for (let i = 1; i <= 59; i++) {
+                aptSelect.innerHTML += `<option value="${i}">شقة ${i}</option>`;
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // تحديث شاشة السبحة فور التحميل
+            document.getElementById('tasbih-counter').innerText = tasbihCount;
+
+            if (loggedInUser) {
+                const currentStatus = residents.find(r => r.phone === loggedInUser.phone);
+                if (currentStatus) {
+                    loggedInUser = currentStatus;
+                    sessionStorage.setItem('brj_logged_user', JSON.stringify(loggedInUser));
+                }
+               
+                if (loggedInUser.approved) {
+                    switchView('public');
+                } else {
+                    switchView('register');
+                }
+            } else {
+                switchView('register');
+            }
+
+            renderAdminDashboard();
+            renderPublicPage();
+            renderPrivatePage();
+        });
+
+        // تشغيل الساعة والوقت المباشر
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-EG');
+            const dateStr = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+           
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (clockEl) clockEl.innerText = timeStr;
+            if (dateEl) dateEl.innerText = dateStr;
+        }
+
+        // 📿 وظائف نظام السبحة الإلكترونية 📿
+        function incrementTasbih() {
+            tasbihCount++;
+            localStorage.setItem('brj_tasbih_count', tasbihCount);
+            document.getElementById('tasbih-counter').innerText = tasbihCount;
+           
+            // إضافة اهتزاز بصري بسيط للعداد عند التسبيح لإشعار المستخدم بالنقرة
+            const counterEl = document.getElementById('tasbih-counter');
+            counterEl.classList.add('scale-110', 'text-cyan-400');
+            setTimeout(() => {
+                counterEl.classList.remove('scale-110', 'text-cyan-400');
+            }, 100);
+        }
+
+        function resetTasbihCount() {
+            tasbihCount = 0;
+            localStorage.setItem('brj_tasbih_count', 0);
+            document.getElementById('tasbih-counter').innerText = 0;
+        }
+
+        // التبديل بين الشاشات
+        function switchView(viewId) {
+            document.getElementById('view-register').classList.add('hidden');
+            document.getElementById('view-public').classList.add('hidden');
+            document.getElementById('view-private').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+
+            document.getElementById('nav-register').className = "px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-800 transition text-slate-300";
+            document.getElementById('nav-public').className = "px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-800 transition text-slate-300";
+
+            if (viewId === 'register') {
+                document.getElementById('view-register').classList.remove('hidden');
+                document.getElementById('nav-register').className = "px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary-600 text-white transition";
+            }
+            else if (viewId === 'public') {
+                if (!loggedInUser) {
+                    alert('عذراً، يجب تسجيل الدخول إلى حسابك أولاً لرؤية الصفحة العامة.');
+                    openMyAccountModal();
+                    switchView('register');
+                    return;
+                }
+                if (!loggedInUser.approved) {
+                    alert('طلب حسابك لا يزال معلقاً بانتظار موافقة الأدمن. لن تتمكن من تصفح الصفحة العامة إلا بعد قبول حسابك.');
+                    switchView('register');
+                    return;
+                }
+                document.getElementById('view-public').classList.remove('hidden');
+                document.getElementById('nav-public').className = "px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary-600 text-white transition";
+                renderPublicPage();
+            }
+            else if (viewId === 'private') {
+                if (!loggedInUser) {
+                    switchView('register');
+                    return;
+                }
+                document.getElementById('view-private').classList.remove('hidden');
+                renderPrivatePage();
+            }
+            else if (viewId === 'admin') {
+                if (!isAdminLoggedIn) {
+                    switchView('register');
+                    return;
+                }
+                document.getElementById('view-admin').classList.remove('hidden');
+                renderAdminDashboard();
+            }
+        }
+
+        // إظهار/إخفاء حقول المستأجر
+        function toggleTenantFields(show) {
+            const block = document.getElementById('tenant-extra-fields');
+            if (show) block.classList.remove('hidden');
+            else block.classList.add('hidden');
+        }
+
+        // إظهار/إخفاء كلمات المرور
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        // إرسال طلب تسجيل الساكن الجديد
+        function handleRegistration(e) {
+            e.preventDefault();
+           
+            const name = document.getElementById('reg-username').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const floor = document.getElementById('reg-floor').value;
+            const apartment = document.getElementById('reg-apartment').value;
+            const status = document.querySelector('input[name="resident_status"]:checked').value;
+            const password = document.getElementById('reg-password').value;
+
+            let hasError = false;
+            [ 'reg-username', 'reg-phone', 'reg-floor', 'reg-apartment', 'reg-password' ].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el.value) {
+                    el.classList.add('error-input');
+                    hasError = true;
+                } else {
+                    el.classList.remove('error-input');
+                }
+            });
+
+            if (hasError) {
+                alert('يرجى ملء جميع الحقول الإلزامية التي تحتوى على (*)');
+                return;
+            }
+
+            if (residents.some(r => r.phone === phone)) {
+                alert('هذا الرقم مسجل بالفعل لدينا!');
+                return;
+            }
+
+            let ownerName = '';
+            let ownerPhone = '';
+            if (status === 'tenant') {
+                ownerName = document.getElementById('reg-owner-name').value.trim();
+                ownerPhone = document.getElementById('reg-owner-phone').value.trim();
+                if (!ownerName || !ownerPhone) {
+                    alert('يرجى تدوين بيانات مالك الشقة الأصلي كونه مستأجر.');
+                    return;
+                }
+            }
+
+            const newResident = {
+                name,
+                phone,
+                floor,
+                apartment,
+                status,
+                ownerName,
+                ownerPhone,
+                password,
+                approved: false,
+                payments: {}
+            };
+
+            for (let m = 1; m <= 12; m++) {
+                newResident.payments[m] = { paid: false, amount: 0 };
+            }
+
+            residents.push(newResident);
+            localStorage.setItem('brj_residents', JSON.stringify(residents));
+
+            alert('تم إرسال طلب تسجيلك بنجاح! بانتظار موافقة وقبول حسابك من الأدمن.');
+            document.getElementById('registration-form').reset();
+            toggleTenantFields(false);
+            renderAdminDashboard();
+        }
+
+        // تسجيل الدخول الخاص بالساكن
+        function handlePrivateLogin() {
+            const phone = document.getElementById('login-phone').value.trim();
+            const pass = document.getElementById('login-password').value;
+
+            const user = residents.find(r => r.phone === phone && r.password === pass);
+            if (!user) {
+                alert('بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.');
+                return;
+            }
+
+            loggedInUser = user;
+            sessionStorage.setItem('brj_logged_user', JSON.stringify(loggedInUser));
+            closeMyAccountModal();
+
+            if (!user.approved) {
+                alert('أهلاً بك! حسابك لا يزال بانتظار موافقة الأدمن لتفعيل الدخول الكامل.');
+                switchView('register');
+            } else {
+                alert(`أهلاً بك يا ${user.name}! تم تسجيل الدخول بنجاح.`);
+                switchView('private');
+            }
+        }
+
+        function logoutPrivateUser() {
+            loggedInUser = null;
+            sessionStorage.removeItem('brj_logged_user');
+            alert('تم تسجيل الخروج بنجاح.');
+            switchView('register');
+        }
+
+        function openMyAccountModal() {
+            if (loggedInUser) {
+                if (loggedInUser.approved) switchView('private');
+                else alert('حسابك قيد المراجعة والموافقة من قبل الإدارة.');
+            } else {
+                document.getElementById('modal-my-account').classList.remove('hidden');
+            }
+        }
+        function closeMyAccountModal() {
+            document.getElementById('modal-my-account').classList.add('hidden');
+        }
+
+        function promptAdminAccess() {
+            if (isAdminLoggedIn) {
+                switchView('admin');
+                return;
+            }
+            const pass = prompt('الرجاء إدخال الرقم السري الخاص بالإدارة لبرج السنارى:');
+            if (pass === 'mkm85126') {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem('brj_admin_logged', 'true');
+                switchView('admin');
+            } else if (pass !== null) {
+                alert('كلمة المرور خاطئة!');
+            }
+        }
+
+        function exitAdminView() {
+            isAdminLoggedIn = false;
+            sessionStorage.removeItem('brj_admin_logged');
+            switchView('register');
+        }
+
+        // حساب رصيد الصندوق الإجمالي بشكل تفاعلي
+        function calculateFundBalance() {
+            const totalIncomes = transactions
+                .filter(t => t.type === 'تحصيل')
+                .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+            const totalExpenses = transactions
+                .filter(t => t.type === 'صيانة' || t.type === 'مشتريات')
+                .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+            let totalMonthsPayments = 0;
+            residents.forEach(res => {
+                if (res.approved && res.payments) {
+                    for (let m = 1; m <= 12; m++) {
+                        if (res.payments[m] && res.payments[m].paid) {
+                            totalMonthsPayments += parseFloat(res.payments[m].amount || 0);
+                        }
+                    }
+                }
+            });
+
+            return (totalIncomes + totalMonthsPayments) - totalExpenses;
+        }
+
+        // تحديث وتقديم الصفحة العامة
+        function renderPublicPage() {
+            const balance = calculateFundBalance();
+            document.getElementById('pub-fund-balance').innerText = `${balance.toFixed(2)} ج.م`;
+
+            // الحصول على الشهر الحالي تلقائياً من التاريخ المحلي
+            const currentMonthIndex = new Date().getMonth() + 1; // 1-12
+            const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+            document.getElementById('current-month-name').innerText = monthNames[currentMonthIndex - 1];
+
+            const announceContainer = document.getElementById('public-announcements');
+            announceContainer.innerHTML = '';
+            if (announcements.length === 0) {
+                announceContainer.innerHTML = '<p class="text-xs text-slate-400 italic">لا توجد تنبيهات عامة حالياً بالبرج.</p>';
+            } else {
+                announcements.forEach((ann, index) => {
+                    const deleteBtn = isAdminLoggedIn ?
+                        `<button onclick="deleteAnnouncement(${index})" class="text-red-400 hover:text-red-500 transition ml-2" title="مسح التنبيه">
+                            <i class="fa-solid fa-trash-can"></i>
+                         </button>` : '';
+
+                    announceContainer.innerHTML += `
+                        <div class="flex justify-between items-start p-3 bg-slate-900/60 border border-amber-900/40 rounded-xl shadow-xs">
+                            <p class="text-xs text-slate-200 font-medium leading-relaxed flex-1">${ann}</p>
+                            ${deleteBtn}
+                        </div>
+                    `;
+                });
+            }
+
+            // حساب وعرض المتأخرين للشهر الحالي فقط
+            const lateList = document.getElementById('late-residents-list');
+            lateList.innerHTML = '';
+            const acceptedResidents = residents.filter(r => r.approved);
+           
+            let lateCount = 0;
+            acceptedResidents.forEach(res => {
+                const currentMonthPayment = res.payments && res.payments[currentMonthIndex] ? res.payments[currentMonthIndex] : null;
+               
+                // إذا لم يسدد الشهر الحالي
+                if (!currentMonthPayment || !currentMonthPayment.paid) {
+                    lateCount++;
+                    lateList.innerHTML += `
+                        <div class="flex justify-between items-center bg-red-950/40 p-2.5 rounded-xl border border-red-900/50">
+                            <div class="text-xs text-right">
+                                <span class="font-bold text-slate-100 block">${res.name}</span>
+                                <span class="text-slate-400 font-semibold">دور ${res.floor} - شقة ${res.apartment}</span>
+                            </div>
+                            <span class="text-[9px] bg-red-900/80 text-red-300 font-bold px-2 py-0.5 rounded-lg border border-red-700/30">غير مسدد لشهر ${currentMonthIndex}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (lateCount === 0) {
+                lateList.innerHTML = '<p class="text-xs text-emerald-400 italic">كل السكان سددوا الشهر الحالي بنجاح.</p>';
+            }
+
+            // جدول المنصرفات مع مستندات الفواتير المضافة حديثاً
+            const expensesBody = document.getElementById('pub-expenses-table-body');
+            expensesBody.innerHTML = '';
+            const expensesOnly = transactions.filter(t => t.type === 'صيانة' || t.type === 'مشتريات');
+           
+            if (expensesOnly.length === 0) {
+                expensesBody.innerHTML = `<tr><td colspan="5" class="p-4 text-xs text-slate-400 text-center italic">لا يوجد سجل منصرفات مسجل حتى الآن.</td></tr>`;
+            } else {
+                expensesOnly.forEach((exp, index) => {
+                    const hasDoc = exp.doc ? true : false;
+                    const docBtnClass = hasDoc ? 'text-blue-400 hover:text-blue-300' : 'text-slate-600 pointer-events-none cursor-not-allowed';
+                   
+                    expensesBody.innerHTML += `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="p-3 text-xs text-slate-300">${exp.date}</td>
+                            <td class="p-3 text-xs font-semibold text-slate-100">${exp.desc}</td>
+                            <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] ${exp.type==='صيانة'?'bg-sky-950 text-sky-400 border border-sky-800/40':'bg-indigo-950 text-indigo-400 border border-indigo-800/40'}">${exp.type}</span></td>
+                            <td class="p-3 text-xs">
+                                <button onclick="viewExpenseDoc(${index})" class="${docBtnClass} text-xs font-bold" title="عرض الفاتورة">
+                                    <i class="fa-solid fa-file-invoice"></i> عرض
+                                </button>
+                            </td>
+                            <td class="p-3 text-xs font-extrabold text-red-400 text-left">${parseFloat(exp.amount).toFixed(2)} ج.م</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // عرض المستند المرفق بعملية صيانة أو مشتريات
+        function viewExpenseDoc(index) {
+            const expensesOnly = transactions.filter(t => t.type === 'صيانة' || t.type === 'مشتريات');
+            const exp = expensesOnly[index];
+            if (exp && exp.doc) {
+                document.getElementById('modal-doc-img').src = exp.doc;
+                document.getElementById('modal-doc-img').classList.remove('hidden');
+                document.getElementById('modal-doc-fallback').classList.add('hidden');
+            } else {
+                document.getElementById('modal-doc-img').src = '';
+                document.getElementById('modal-doc-img').classList.add('hidden');
+                document.getElementById('modal-doc-fallback').classList.remove('hidden');
+            }
+            document.getElementById('modal-view-doc').classList.remove('hidden');
+        }
+
+        function closeDocModal() {
+            document.getElementById('modal-view-doc').classList.add('hidden');
+        }
+
+        // تحديث وعرض الصفحة الخاصة للساكن الحالي (مع فحص الشهور غير المدفوعة للتنبيه الوامض)
+        function renderPrivatePage() {
+            if (!loggedInUser) return;
+
+            // تحديث بيانات الساكن في الجلسة لمطابقة قاعدة البيانات الفعالة
+            const freshUser = residents.find(r => r.phone === loggedInUser.phone);
+            if (freshUser) loggedInUser = freshUser;
+
+            document.getElementById('private-user-welcome-name').innerText = loggedInUser.name;
+            document.getElementById('private-user-floor').innerText = `الدور ${loggedInUser.floor}`;
+            document.getElementById('private-user-apt').innerText = `شقة ${loggedInUser.apartment}`;
+            document.getElementById('private-user-phone').innerText = loggedInUser.phone;
+            document.getElementById('private-user-status').innerText = loggedInUser.status === 'owner' ? 'مالك الشقة' : 'مستأجر الشقة';
+
+            const ownerBlock = document.getElementById('private-tenant-owner-block');
+            if (loggedInUser.status === 'tenant') {
+                ownerBlock.classList.remove('hidden');
+                document.getElementById('private-owner-name').innerText = loggedInUser.ownerName;
+                document.getElementById('private-owner-phone').innerText = loggedInUser.ownerPhone;
+            } else {
+                ownerBlock.classList.add('hidden');
+            }
+
+            // ⚠️ نظام التنبيه البصري الوامض للشهور المتأخرة ⚠️
+            const currentMonthIndex = new Date().getMonth() + 1; // الشهر الحالي النشط
+            let unpaidMonths = [];
+
+            // مراجعة المدفوعات من أول السنة (شهر 1) وحتى الشهر الحالي فقط
+            for (let m = 1; m <= currentMonthIndex; m++) {
+                const payData = loggedInUser.payments && loggedInUser.payments[m] ? loggedInUser.payments[m] : { paid: false };
+                if (!payData.paid) {
+                    unpaidMonths.push(m);
+                }
+            }
+
+            const warningBox = document.getElementById('private-unpaid-warning-box');
+            if (unpaidMonths.length > 0) {
+                warningBox.classList.remove('hidden');
+                document.getElementById('private-unpaid-months-list').innerText = `الشهور المتأخرة: ${unpaidMonths.map(m => `شهر ${m}`).join(' ، ')}`;
+            } else {
+                warningBox.classList.add('hidden');
+            }
+
+            // صندوق الوارد الخاص بالساكن
+            const inbox = document.getElementById('private-user-inbox');
+            inbox.innerHTML = '';
+            const myMessages = privateMessages.filter(m => m.targetPhone === loggedInUser.phone);
+
+            if (myMessages.length === 0) {
+                inbox.innerHTML = '<p class="text-xs text-slate-400 italic">لا توجد رسائل خاصة موجهة إليك من الإدارة حالياً.</p>';
+            } else {
+                myMessages.forEach(msg => {
+                    inbox.innerHTML += `
+                        <div class="bg-teal-950/40 border border-teal-900/50 p-3.5 rounded-xl shadow-xs">
+                            <span class="text-[9px] text-teal-400 font-bold block mb-1">المرسل: إدارة برج السنارى</span>
+                            <p class="text-xs text-slate-200 font-semibold leading-relaxed">${msg.text}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // مسح التنبيهات العامة
+        function deleteAnnouncement(index) {
+            if (confirm('هل أنت متأكد من رغبتك في حذف هذا التنبيه العام؟')) {
+                announcements.splice(index, 1);
+                localStorage.setItem('brj_announcements', JSON.stringify(announcements));
+                renderPublicPage();
+                alert('تم حذف التنبيه بنجاح.');
+            }
+        }
+
+        // ================= مهام لوحة الإدارة والتحكم =================
+
+        function renderAdminDashboard() {
+            const targetSelect = document.getElementById('admin-message-target');
+            targetSelect.innerHTML = '<option value="">اختر الساكن الموجه له الرسالة...</option>';
+            residents.filter(r => r.approved).forEach(r => {
+                targetSelect.innerHTML += `<option value="${r.phone}">${r.name} (دور ${r.floor} - شقة ${r.apartment})</option>`;
+            });
+
+            // طلبات الانضمام المعلقة
+            const pendingTable = document.getElementById('admin-pending-table');
+            pendingTable.innerHTML = '';
+            const pendingResidents = residents.filter(r => !r.approved);
+
+            if (pendingResidents.length === 0) {
+                pendingTable.innerHTML = `<tr><td colspan="4" class="p-4 text-xs text-slate-400 text-center italic">لا توجد طلبات معلقة بانتظار الموافقة.</td></tr>`;
+            } else {
+                pendingResidents.forEach(res => {
+                    pendingTable.innerHTML += `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="p-3 text-xs">
+                                <span class="font-bold text-slate-200 block">${res.name}</span>
+                                <span class="text-slate-400">${res.phone}</span>
+                            </td>
+                            <td class="p-3 text-xs text-slate-300 font-semibold">دور ${res.floor} - شقة ${res.apartment}</td>
+                            <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] ${res.status==='owner'?'bg-emerald-950 text-emerald-400 border border-emerald-800/30':'bg-amber-950 text-amber-400 border border-amber-800/30'}">${res.status==='owner'?'مالك':'مستأجر'}</span></td>
+                            <td class="p-3 text-center space-x-2 space-x-reverse">
+                                <button onclick="approveResident('${res.phone}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1 px-3 rounded-lg transition">قبول الحساب</button>
+                                <button onclick="rejectResident('${res.phone}')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold py-1 px-3 rounded-lg transition">رفض وحذف</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // جدول السكان المعتمدين والمقبولين بالكامل
+            const residentsTable = document.getElementById('admin-residents-table');
+            residentsTable.innerHTML = '';
+            const acceptedResidents = residents.filter(r => r.approved);
+
+            if (acceptedResidents.length === 0) {
+                residentsTable.innerHTML = `<tr><td colspan="5" class="p-4 text-xs text-slate-400 text-center italic">لا يوجد سكان معتمدين بالبرج حتى الآن.</td></tr>`;
+            } else {
+                acceptedResidents.forEach((res) => {
+                    // توليد أزرار الشهور وقيم السداد فقط (بدون تحميل أي مستندات للسكان)
+                    let monthsHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 mt-2">`;
+                   
+                    for (let m = 1; m <= 12; m++) {
+                        const payData = res.payments && res.payments[m] ? res.payments[m] : { paid: false, amount: 0 };
+                        const activeBg = payData.paid ? 'bg-green-600 hover:bg-green-700 text-white font-black' : 'bg-slate-800 hover:bg-slate-700 text-slate-300';
+                       
+                        monthsHtml += `
+                            <div class="border border-blue-900/30 p-2 rounded-lg bg-slate-900 flex flex-col space-y-1.5 items-center justify-between">
+                                <button onclick="toggleMonthPaid('${res.phone}', ${m})" class="${activeBg} w-full text-[10px] py-1 px-1 rounded-md transition text-center font-semibold">
+                                    شهر ${m}
+                                </button>
+                               
+                                <input type="number"
+                                    value="${payData.amount || ''}"
+                                    onchange="updateMonthAmount('${res.phone}', ${m}, this.value)"
+                                    placeholder="القيمة"
+                                    class="w-full text-[9px] p-1 bg-slate-950 border border-blue-900/30 rounded text-center text-white focus:ring-1 focus:ring-primary-500">
+                            </div>
+                        `;
+                    }
+                    monthsHtml += `</div>`;
+
+                    residentsTable.innerHTML += `
+                        <tr class="hover:bg-slate-800/40 transition align-top">
+                            <td class="p-3 text-xs">
+                                <span class="font-extrabold text-slate-200 block">${res.name}</span>
+                                <span class="text-slate-400 font-semibold">${res.phone}</span>
+                            </td>
+                            <td class="p-3 text-xs text-slate-300 font-semibold">دور ${res.floor} - شقة ${res.apartment}</td>
+                            <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] ${res.status==='owner'?'bg-emerald-950 text-emerald-400':'bg-amber-950 text-amber-400'}">${res.status==='owner'?'مالك':'مستأجر'}</span></td>
+                            <td class="p-3 text-xs">
+                                <input type="text" value="${res.password}" onchange="changeResidentPassword('${res.phone}', this.value)" class="w-24 p-1 bg-slate-950 border border-blue-900/30 rounded text-center focus:ring-1 focus:ring-primary-500 text-white">
+                            </td>
+                            <td class="p-3">
+                                ${monthsHtml}
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // تفعيل الحساب
+        function approveResident(phone) {
+            const index = residents.findIndex(r => r.phone === phone);
+            if (index !== -1) {
+                residents[index].approved = true;
+                localStorage.setItem('brj_residents', JSON.stringify(residents));
+                alert('تم تفعيل الحساب وقبول الساكن بنجاح!');
+                renderAdminDashboard();
+                renderPublicPage();
+            }
+        }
+
+        // حذف الحساب المعلق
+        function rejectResident(phone) {
+            if (confirm('هل أنت متأكد من رغبتك في حذف طلب الساكن؟')) {
+                residents = residents.filter(r => r.phone !== phone);
+                localStorage.setItem('brj_residents', JSON.stringify(residents));
+                alert('تم حذف الطلب بنجاح.');
+                renderAdminDashboard();
+            }
+        }
+
+        // تعديل الرقم السري
+        function changeResidentPassword(phone, newPass) {
+            if (!newPass.trim()) return;
+            const index = residents.findIndex(r => r.phone === phone);
+            if (index !== -1) {
+                residents[index].password = newPass.trim();
+                localStorage.setItem('brj_residents', JSON.stringify(residents));
+                alert('تم تعديل كلمة السر بنجاح.');
+            }
+        }
+
+        // الضغط على شهر السداد للسكان وتعديل لونه وقيمته المالية وتأثيره بالصندوق
+        function toggleMonthPaid(phone, monthNum) {
+            const index = residents.findIndex(r => r.phone === phone);
+            if (index !== -1) {
+                if (!residents[index].payments) {
+                    residents[index].payments = {};
+                }
+                if (!residents[index].payments[monthNum]) {
+                    residents[index].payments[monthNum] = { paid: false, amount: 0 };
+                }
+
+                const currentStatus = residents[index].payments[monthNum].paid;
+                residents[index].payments[monthNum].paid = !currentStatus;
+
+                localStorage.setItem('brj_residents', JSON.stringify(residents));
+                renderAdminDashboard();
+                renderPublicPage();
+            }
+        }
+
+        // تعديل قيمة المبلغ المدفوع للشهر
+        function updateMonthAmount(phone, monthNum, value) {
+            const amt = parseFloat(value) || 0;
+            const index = residents.findIndex(r => r.phone === phone);
+            if (index !== -1) {
+                if (!residents[index].payments) residents[index].payments = {};
+                if (!residents[index].payments[monthNum]) {
+                    residents[index].payments[monthNum] = { paid: false, amount: 0 };
+                }
+
+                residents[index].payments[monthNum].amount = amt;
+                localStorage.setItem('brj_residents', JSON.stringify(residents));
+                renderAdminDashboard();
+                renderPublicPage();
+            }
+        }
+
+        // تغذية الصندوق وإضافة المدخولات العامة
+        function handleAddIncome() {
+            const amt = parseFloat(document.getElementById('admin-income-amount').value);
+            const desc = document.getElementById('admin-income-desc').value.trim();
+
+            if (!amt || !desc) {
+                alert('يرجى كتابة المبلغ والبيان لإضافة التحصيل.');
+                return;
+            }
+
+            const newTx = {
+                type: 'تحصيل',
+                amount: amt,
+                desc: desc,
+                date: new Date().toLocaleDateString('ar-EG'),
+                doc: ""
+            };
+
+            transactions.push(newTx);
+            localStorage.setItem('brj_transactions', JSON.stringify(transactions));
+           
+            document.getElementById('admin-income-amount').value = '';
+            document.getElementById('admin-income-desc').value = '';
+            alert('تم تسجيل التحصيل بنجاح وتحديث الصندوق.');
+            renderAdminDashboard();
+            renderPublicPage();
+        }
+
+        // تخزين مستند المصروفات عند تحديده ورفعه بواسطة الأدمن
+        function handleExpenseFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentUploadedExpenseDoc = e.target.result;
+                document.getElementById('expense-file-name').innerText = file.name;
+                document.getElementById('expense-file-name').className = "text-[9px] font-bold text-emerald-400";
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // إضافة منصرفات الصيانة والمشتريات (مع الفاتورة المرفوعة)
+        function handleAddExpense() {
+            const amt = parseFloat(document.getElementById('admin-expense-amount').value);
+            const desc = document.getElementById('admin-expense-desc').value.trim();
+            const type = document.getElementById('admin-expense-type').value;
+            let date = document.getElementById('admin-expense-date').value;
+
+            if (!amt || !desc || !date) {
+                alert('يرجى ملء كافة تفاصيل المصروفات من تاريخ، ومبلغ، وبيان.');
+                return;
+            }
+
+            const dateFormatted = new Date(date).toLocaleDateString('ar-EG');
+
+            // تسجيل المنصرف مع ربطه بالمستند المرفوع (الفاتورة)
+            const newTx = {
+                type: type,
+                amount: amt,
+                desc: desc,
+                date: dateFormatted,
+                doc: currentUploadedExpenseDoc // تخزين الفاتورة كـ Base64
+            };
+
+            transactions.push(newTx);
+            localStorage.setItem('brj_transactions', JSON.stringify(transactions));
+
+            // تصفير الخانات وإعادة تهيئة حقل الملف
+            document.getElementById('admin-expense-amount').value = '';
+            document.getElementById('admin-expense-desc').value = '';
+            document.getElementById('admin-expense-doc').value = '';
+            document.getElementById('expense-file-name').innerText = "لم يتم اختيار مستند";
+            document.getElementById('expense-file-name').className = "text-[9px] font-bold text-slate-400";
+            currentUploadedExpenseDoc = ""; // تفريغ الذاكرة المؤقتة
+
+            alert('تم تسجيل عملية الصرف والمستند بنجاح وتحديث اللوحة العامة.');
+            renderAdminDashboard();
+            renderPublicPage();
+        }
+
+        // إرسال الإعلانات العامة
+        function handleSendAnnouncement() {
+            const text = document.getElementById('admin-announcement-text').value.trim();
+            if (!text) {
+                alert('يرجى كتابة التنبيه أولاً.');
+                return;
+            }
+
+            announcements.push(text);
+            localStorage.setItem('brj_announcements', JSON.stringify(announcements));
+            document.getElementById('admin-announcement-text').value = '';
+            alert('تم إرسال التنبيه وعرضه على اللوحة العامة بنجاح.');
+            renderPublicPage();
+        }
+
+        // إرسال رسائل خاصة
+        function handleSendPrivateMessage() {
+            const phone = document.getElementById('admin-message-target').value;
+            const text = document.getElementById('admin-message-text').value.trim();
+
+            if (!phone || !text) {
+                alert('يرجى اختيار الساكن وكتابة نص الرسالة الخاصة الموجهة له.');
+                return;
+            }
+
+            privateMessages.push({
+                targetPhone: phone,
+                text: text
+            });
+
+            localStorage.setItem('brj_messages', JSON.stringify(privateMessages));
+            document.getElementById('admin-message-text').value = '';
+            alert('تم إرسال الرسالة الخاصة بحساب الساكن بنجاح.');
+        }
+    </script>
+</body>
+</html>
